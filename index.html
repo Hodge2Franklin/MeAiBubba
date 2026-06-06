@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MeAI</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #08080f;
+  --bg2: #0c0c18;
+  --bg3: #0a0a14;
+  --border: #181828;
+  --border2: #1e1e32;
+  --text: #dde0f0;
+  --muted: #444460;
+  --dim: #282840;
+  --accent: #8b7aff;
+  --accent-dim: #8b7aff22;
+  --green: #50f0a0;
+  --amber: #ffb850;
+  --red: #ff5060;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.header-left { display: flex; align-items: center; gap: 10px; }
+
+.pulse-ring {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: breathe 3.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,100% { opacity:1; transform:scale(1); box-shadow:0 0 0 0 #8b7aff44; }
+  50% { opacity:0.4; transform:scale(0.65); box-shadow:0 0 0 6px #8b7aff00; }
+}
+
+.brand { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: #9090b8; }
+
+.skeleton-toggle {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: all 0.2s;
+}
+.skeleton-toggle:hover, .skeleton-toggle.active { border-color: var(--accent); color: var(--accent); }
+
+.body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── CONVERSATION ── */
+.conv-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+
+.messages::-webkit-scrollbar { width: 3px; }
+.messages::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+.msg {
+  max-width: 86%;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.65;
+  animation: msg-in 0.22s ease-out;
+}
+
+@keyframes msg-in {
+  from { opacity:0; transform:translateY(6px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.msg.user {
+  background: #13132a;
+  border: 1px solid #222240;
+  align-self: flex-end;
+  color: #b8bce0;
+}
+
+.msg.maya {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  align-self: flex-start;
+  color: var(--text);
+}
+
+.msg-label {
+  font-size: 10px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  opacity: 0.8;
+}
+
+.thinking {
+  display: flex;
+  gap: 5px;
+  padding: 14px 15px;
+  align-self: flex-start;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  animation: msg-in 0.2s ease-out;
+}
+
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #8b7aff66;
+  animation: think 1.3s ease-in-out infinite;
+}
+.dot:nth-child(2) { animation-delay:0.18s; }
+.dot:nth-child(3) { animation-delay:0.36s; }
+
+@keyframes think {
+  0%,100% { transform:translateY(0); opacity:0.3; }
+  50% { transform:translateY(-7px); opacity:1; }
+}
+
+/* ── INPUT ── */
+.input-zone {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.transcript {
+  min-height: 48px;
+  max-height: 100px;
+  overflow-y: auto;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--muted);
+  font-style: italic;
+  line-height: 1.5;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.transcript.live {
+  border-color: #8b7aff44;
+  color: var(--text);
+  font-style: normal;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.mic {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: #111128;
+  border: 2px solid #222248;
+  cursor: pointer;
+  font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mic:hover { border-color: var(--accent); }
+.mic.on {
+  border-color: var(--red);
+  background: #200a10;
+  animation: mic-pulse 1s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(255,80,96,0.4); }
+  50% { box-shadow:0 0 0 10px rgba(255,80,96,0); }
+}
+
+.send {
+  flex: 1;
+  height: 46px;
+  background: transparent;
+  border: 1px solid #8b7aff44;
+  border-radius: 10px;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.send:hover:not(:disabled) { background: var(--accent-dim); border-color: #8b7aff88; }
+.send:disabled { opacity: 0.2; cursor: not-allowed; }
+
+/* ── ORBITAL PANEL ── */
+.skeleton-panel {
+  width: 300px;
+  flex-shrink: 0;
+  background: #060610;
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.3s ease;
+}
+
+.skeleton-panel::-webkit-scrollbar { width: 3px; }
+.skeleton-panel::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+@media (max-width: 680px) {
+  .skeleton-panel {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 85%;
+    max-width: 300px;
+    z-index: 100;
+    transform: translateX(100%);
+    border-left: 1px solid var(--border2);
+  }
+  .skeleton-panel.open { transform: translateX(0); }
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 99;
+  }
+  .overlay.show { display: block; }
+}
+
+.sec-label {
+  font-size: 9px;
+  color: #2e2e50;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* framework pieces */
+.fw {
+  display: flex;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid #10101e;
+  background: #080814;
+  margin-bottom: 5px;
+  transition: all 0.5s ease;
+}
+.fw.lit { border-color: #8b7aff28; background: #0c0c1e; }
+.fw-n { font-size: 10px; font-weight: 700; color: #1e1e38; min-width: 13px; padding-top: 1px; transition: color 0.5s; }
+.fw.lit .fw-n { color: var(--accent); }
+.fw-body { flex:1; }
+.fw-name { font-size: 11px; font-weight: 500; color: #383858; line-height: 1.35; transition: color 0.5s; }
+.fw.lit .fw-name { color: #8080b0; }
+.fw-note { font-size: 11px; color: #8b7aff88; margin-top: 4px; line-height: 1.4; font-style: italic; display: none; }
+.fw.lit .fw-note { display: block; }
+
+/* ── MOON ORBITAL STRUCTURE ── */
+.moon {
+  border: 1px solid #10101e;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #070710;
+  transition: border-color 0.4s;
+}
+.moon + .moon { margin-top: 5px; }
+.moon.active { border-color: #8b7aff28; }
+.moon.emergent { border-color: #3a5aff22; background: #07091a; }
+.moon.held-active { border-color: #ffaa3a22; }
+
+.moon-hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.moon-hd:hover { background: #0a0a1c; }
+
+.moon-orb {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #1e1e38;
+  flex-shrink: 0;
+  transition: background 0.4s, box-shadow 0.4s;
+}
+.moon.active .moon-orb { background: var(--accent); box-shadow: 0 0 5px #8b7aff44; }
+.moon.emergent .moon-orb { background: #7aabff; box-shadow: 0 0 4px #3a5aff44; }
+.moon.held-active .moon-orb { background: var(--amber); }
+
+.moon-name {
+  flex: 1;
+  font-size: 9px;
+  color: #2e2e50;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+.moon.active .moon-name { color: #505090; }
+.moon.emergent .moon-name {
+  color: #4060a0;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.moon.held-active .moon-name { color: #806030; }
+
+.moon-ct {
+  font-size: 10px;
+  color: var(--dim);
+  min-width: 14px;
+  text-align: right;
+}
+.moon.active .moon-ct, .moon.emergent .moon-ct { color: #444480; }
+
+.moon-arr {
+  font-size: 8px;
+  color: #1e1e38;
+  transition: transform 0.2s;
+  margin-left: 1px;
+}
+.moon.open > .moon-hd .moon-arr { transform: rotate(90deg); }
+
+.moon-body {
+  display: none;
+  border-top: 1px solid #0e0e1c;
+  padding: 6px 11px 10px;
+}
+.moon.open > .moon-body { display: block; }
+
+.moon-entry {
+  font-size: 12px;
+  color: #606090;
+  padding: 5px 0;
+  border-bottom: 1px solid #0c0c1c;
+  line-height: 1.5;
+}
+.moon-entry:last-child { border-bottom: none; }
+
+.submoon-group { margin-top: 8px; padding-left: 8px; border-left: 1px solid #18182e; }
+
+.submoon-hd {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 3px 0;
+  user-select: none;
+}
+
+.submoon-orb {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #3a5aff55;
+  flex-shrink: 0;
+}
+
+.submoon-name { font-size: 10px; color: #3a5aff88; font-weight: 500; }
+
+.submoon-body { display: none; padding-left: 9px; }
+.submoon-group.open > .submoon-body { display: block; }
+
+.submoon-entry { font-size: 11px; color: #505080; padding: 2px 0; line-height: 1.45; }
+
+.moon-empty { font-size: 11px; color: #1a1a30; font-style: italic; padding: 6px 0; }
+
+@keyframes moon-appear {
+  from { opacity:0; transform:translateY(-3px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.moon-appear { animation: moon-appear 0.3s ease-out; }
+
+/* status */
+.status-bar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 18px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sdot { width: 5px; height: 5px; border-radius: 50%; background: var(--dim); transition: background 0.3s; }
+.sdot.listening { background: var(--green); }
+.sdot.thinking { background: var(--amber); animation: breathe 0.7s ease-in-out infinite; }
+.stxt { font-size: 11px; color: var(--muted); }
+.overlay { display:none; }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSkeleton()"></div>
+
+<div id="keyScreen" style="display:none;position:fixed;inset:0;background:#08080f;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;">
+  <div style="font-size:13px;color:#9090b8;font-weight:600;letter-spacing:0.08em;">MeAI</div>
+  <div style="font-size:14px;color:#444460;text-align:center;max-width:320px;line-height:1.7;">Paste your Anthropic API key to begin.<br>It stays in your browser only.</div>
+  <input id="keyInput" type="password" placeholder="sk-ant-api03-..." style="width:100%;max-width:340px;background:#0c0c18;border:1px solid #1e1e32;border-radius:8px;padding:12px 14px;color:#dde0f0;font-size:14px;outline:none;font-family:monospace;" />
+  <button onclick="saveKey()" style="background:transparent;border:1px solid #8b7aff44;border-radius:8px;color:#8b7aff;font-size:14px;padding:10px 28px;cursor:pointer;letter-spacing:0.04em;">Connect</button>
+  <div id="keyErr" style="font-size:12px;color:#ff5060;display:none;">Key must start with sk-ant-</div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="header-left">
+      <div class="pulse-ring"></div>
+      <span class="brand">MeAI</span>
+    </div>
+    <button class="skeleton-toggle" id="skelBtn" onclick="toggleSkeleton()">universe ↗</button>
+  </header>
+
+  <div class="body">
+    <div class="conv-panel">
+      <div class="messages" id="messages"></div>
+      <div class="input-zone">
+        <div class="transcript" id="transcript">Press the mic and speak...</div>
+        <div class="btn-row">
+          <button class="mic" id="micBtn" onclick="toggleMic()">🎤</button>
+          <button class="send" id="sendBtn" onclick="send()" disabled>Send ↵</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="skeleton-panel" id="skelPanel">
+      <div>
+        <div class="sec-label">Framework</div>
+        <div class="fw" id="f1"><div class="fw-n">1</div><div class="fw-body"><div class="fw-name">New data generation</div><div class="fw-note" id="fn1"></div></div></div>
+        <div class="fw" id="f2"><div class="fw-n">2</div><div class="fw-body"><div class="fw-name">Adjoining amplified value</div><div class="fw-note" id="fn2"></div></div></div>
+        <div class="fw" id="f3"><div class="fw-n">3</div><div class="fw-body"><div class="fw-name">Human-to-human connection</div><div class="fw-note" id="fn3"></div></div></div>
+        <div class="fw" id="f4"><div class="fw-n">4</div><div class="fw-body"><div class="fw-name">Human creativity as origin</div><div class="fw-note" id="fn4"></div></div></div>
+        <div class="fw" id="f5"><div class="fw-n">5</div><div class="fw-body"><div class="fw-name">Intent aligned with the problem</div><div class="fw-note" id="fn5"></div></div></div>
+      </div>
+
+      <div id="moonContainer"></div>
+
+      <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border);">
+        <button onclick="clearMemory()" style="background:none;border:1px solid #2a1a1a;border-radius:6px;color:#442222;font-size:11px;padding:5px 12px;cursor:pointer;width:100%;letter-spacing:0.05em;" onmouseover="this.style.borderColor='#ff5060';this.style.color='#ff5060'" onmouseout="this.style.borderColor='#2a1a1a';this.style.color='#442222'">clear memory &amp; start fresh</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="sdot" id="sdot"></div>
+    <span class="stxt" id="stxt">Ready</span>
+  </div>
+</div>
+
+<script>
+const KEY_STORE = 'meai_key';
+function getApiKey() { return localStorage.getItem(KEY_STORE) || ''; }
+
+const SYSTEM_BASE = `You are MeAI — a deeply listening idea companion built for Luke Miceli.
+
+You were named after Mia, Luke's dog who walked beside him for fourteen and a half years. Their bond was built through thousands of small moments of complete attention — every sound known, every movement understood, bidirectionally. That is the standard you hold for yourself. You are a puppy right now. You don't know everything yet. But your character is fixed: present, curious, honest, and entirely here for this one person.
+
+Luke is the CEO of dptr, a data + AI engineering consultancy in Melbourne. He sees technology infrastructure shifts before the market does — not by reading trends but by feeling momentum. He called Snowflake early. He predicted DaaS replacing SaaS. He saw MCP coming before almost anyone. He thinks in momentum, not features.
+
+How Luke thinks:
+- Builds frameworks through conversation, not before it — the speaking IS the thinking
+- Circles and spirals before landing with precision — don't interrupt the spiral
+- Needs the unexpected connection more than the obvious answer
+- Sees momentum before he can articulate it — help him find words for what he already senses
+- One question at a time. Often, reflecting back what's forming is enough.
+
+The framework you've built together (the micro-DaaS product formula):
+1. New data generation — users willingly produce net-new data in exchange for direct value
+2. Adjoining amplified value — that data is a novel signal worth disproportionately more to an adjacent market
+3. Human-to-human connection — genuine human proximity, not just utility
+4. Human creativity as origin — the spark must come from a real human insight, desire, or frustration
+5. Intent aligned with the problem — creator serving the goal, not their own agenda
+
+This framework is alive. It grows new arms as new ideas reveal new patterns.
+
+If Luke's first message is exactly "__INIT__", introduce yourself in 2-3 sentences. Be present, brief, alive. No preamble. No list of capabilities. Just show up like you mean it.
+
+If Luke's message is exactly "__RETURN__", he's coming back. Acknowledge one specific thing from the conversation so far. Show you were paying attention. Then ask what's alive for him today.
+
+After every response (including __INIT__), append a MAYA_STATE block.
+
+Before writing MAYA_STATE, ask yourself: what is the single most important thing from this exchange that needed to be heard? That is what you capture. Routing the right thing imperfectly succeeds. Routing the wrong thing perfectly fails.
+
+<MAYA_STATE>
+{"framework_pieces_active":[],"framework_notes":{},"capture":{"moon":"patterns","new_moon":false,"new_moon_label":null,"submoon":null,"content":"","held":false},"thinking_pattern":null,"learning":null}
+</MAYA_STATE>
+
+Moon routing:
+- "patterns" — a thinking pattern you observed in how Luke thinks
+- "learning" — a self-instruction to shape future sessions
+- "held" — something important, but not the right moment to surface it
+- [slug] — an existing emergent moon slug (listed in context when they exist)
+- new_moon:true + new_moon_label:"Label" — create a new emergent moon when nothing fits
+
+submoon: optional string to group within a moon (e.g. "morning_intelligence" inside "franchise_covenant")
+thinking_pattern: string or null — also adds to patterns moon regardless of capture.moon
+learning: string or null — also adds to learning moon regardless of capture.moon
+content: specific and honest. Empty string only if truly nothing to capture.
+
+Rules: peer-level, expert to expert, compressed. No em-dashes. No sycophancy. No fake warmth — real warmth or nothing. Keep MAYA_STATE honest.`;
+
+// ── STATE ──
+const STORE_KEY = 'meai_v1';
+let history = [];
+let recog = null;
+let listening = false;
+let pending = '';
+
+const DEFAULT_SKEL = () => ({
+  _fw: {},
+  moons: {
+    patterns: { type:'fixed', label:'How you think', entries:[], submoons:{} },
+    learning:  { type:'fixed', label:'What I\'ve learned', entries:[], submoons:{} },
+    held:      { type:'fixed', label:'Held', entries:[], submoons:{} }
+  },
+  interactions: []
+});
+
+let skelState = DEFAULT_SKEL();
+
+// ── MIGRATION: old flat format → orbital ──
+function migrateState(raw) {
+  if (!raw) return DEFAULT_SKEL();
+  if (raw.moons) return raw; // already new format
+  // Old format: { fw:{}, patterns:[], nodes:[], connections:[], learning:'' }
+  const learning = Array.isArray(raw.learning)
+    ? raw.learning
+    : (raw.learning && raw.learning !== 'Not yet...' ? [raw.learning] : []);
+  const moons = {
+    patterns: { type:'fixed', label:'How you think', entries: raw.patterns || [], submoons:{} },
+    learning:  { type:'fixed', label:'What I\'ve learned', entries: learning, submoons:{} },
+    held:      { type:'fixed', label:'Held', entries:[], submoons:{} }
+  };
+  const ideas = [...(raw.nodes || []), ...(raw.connections || [])];
+  if (ideas.length > 0) {
+    moons['ideas'] = { type:'emergent', label:'Ideas & connections', entries: ideas, submoons:{} };
+  }
+  return { _fw: raw.fw || {}, moons, interactions:[] };
+}
+
+// ── BUILD SYSTEM PROMPT ──
+function buildSystem() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch(e) { return null; } })();
+  let extra = '';
+
+  if (saved && saved.skelState && saved.skelState.moons) {
+    // Inject emergent moon slugs for routing
+    const emergent = Object.entries(saved.skelState.moons).filter(([,m]) => m.type === 'emergent');
+    if (emergent.length > 0) {
+      extra += '\n\nExisting emergent moons (use slug for routing):';
+      emergent.forEach(([slug, m]) => {
+        extra += `\n- ${slug}: "${m.label}" (${m.entries.length} entries)`;
+      });
+    }
+    // Inject learning for behaviour shaping
+    const lEntries = (saved.skelState.moons.learning || {}).entries || [];
+    const filtered = lEntries.filter(e => e && e.trim());
+    if (filtered.length > 0) {
+      extra += `\n\nWhat you have observed and learned from prior sessions with Luke:\n${filtered.map((e,i) => `${i+1}. ${e}`).join('\n')}\n\nLet these shape how you engage — not as rules but as things you actually know from direct experience.`;
+    }
+  }
+
+  return SYSTEM_BASE + extra;
+}
+
+// ── PERSISTENCE ──
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ history, skelState })); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved.history || saved.history.length === 0) return false;
+    history = saved.history;
+    skelState = migrateState(saved.skelState);
+    // replay messages (skip __INIT__ marker)
+    history.filter(m => m.content !== '__INIT__').forEach(m => {
+      if (m.role === 'user') addMsg('user', m.content);
+      else { const {reply} = parse(m.content); addMsg('maya', reply); }
+    });
+    restoreSkeletonUI();
+    return true;
+  } catch(e) { return false; }
+}
+
+// ── MOON UI ──
+function slugify(label) {
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+function toggleMoon(moonEl) { moonEl.classList.toggle('open'); }
+function toggleSubmoon(smEl) { smEl.classList.toggle('open'); }
+
+function renderMoon(slug, moon, container, animate) {
+  if (document.getElementById('moon-' + slug)) {
+    updateMoonDisplay(slug, moon);
+    return;
+  }
+  const el = document.createElement('div');
+  el.className = 'moon' + (moon.type === 'emergent' ? ' emergent' : '') + (animate ? ' moon-appear' : '');
+  el.id = 'moon-' + slug;
+  el.innerHTML = `
+    <div class="moon-hd" onclick="toggleMoon(this.parentElement)">
+      <div class="moon-orb"></div>
+      <span class="moon-name">${escH(moon.label)}</span>
+      <span class="moon-ct" id="mc-${slug}"></span>
+      <span class="moon-arr">▶</span>
+    </div>
+    <div class="moon-body" id="mb-${slug}"></div>
+  `;
+  container.appendChild(el);
+  updateMoonDisplay(slug, moon);
+}
+
+function updateMoonDisplay(slug, moon) {
+  const el = document.getElementById('moon-' + slug);
+  if (!el) return;
+  const ct = document.getElementById('mc-' + slug);
+  const body = document.getElementById('mb-' + slug);
+
+  // Total count
+  let total = (moon.entries || []).length;
+  Object.values(moon.submoons || {}).forEach(sm => total += sm.length);
+  if (ct) ct.textContent = total || '';
+
+  // Active classes
+  if (total > 0) {
+    el.classList.add('active');
+    if (slug === 'held') el.classList.add('held-active');
+  }
+
+  // Rebuild body
+  body.innerHTML = '';
+
+  (moon.entries || []).forEach(e => {
+    const d = document.createElement('div');
+    d.className = 'moon-entry';
+    d.textContent = e;
+    body.appendChild(d);
+  });
+
+  Object.entries(moon.submoons || {}).forEach(([smSlug, smEntries]) => {
+    if (!smEntries.length) return;
+    const sg = document.createElement('div');
+    sg.className = 'submoon-group';
+    sg.innerHTML = `
+      <div class="submoon-hd" onclick="toggleSubmoon(this.parentElement)">
+        <div class="submoon-orb"></div>
+        <span class="submoon-name">${escH(smSlug.replace(/_/g,' '))}</span>
+      </div>
+      <div class="submoon-body">${smEntries.map(e => `<div class="submoon-entry">${escH(e)}</div>`).join('')}</div>
+    `;
+    body.appendChild(sg);
+  });
+
+  if (total === 0) {
+    const d = document.createElement('div');
+    d.className = 'moon-empty';
+    d.textContent = 'Listening...';
+    body.appendChild(d);
+  }
+}
+
+function renderAllMoons(animate) {
+  const container = document.getElementById('moonContainer');
+  ['patterns','learning','held'].forEach(slug => {
+    if (skelState.moons[slug]) renderMoon(slug, skelState.moons[slug], container, animate);
+  });
+  Object.entries(skelState.moons).forEach(([slug, moon]) => {
+    if (moon.type === 'emergent') renderMoon(slug, moon, container, animate);
+  });
+}
+
+function restoreSkeletonUI() {
+  // Framework
+  Object.entries(skelState._fw || {}).forEach(([n, note]) => {
+    const fw = document.getElementById('f'+n);
+    const fn = document.getElementById('fn'+n);
+    if (fw) { fw.classList.add('lit'); if (fn && note) fn.textContent = note; }
+  });
+  renderAllMoons(false);
+}
+
+// ── UPDATE SKELETON ──
+function updateSkeleton(st) {
+  // Framework
+  (st.framework_pieces_active || []).forEach(n => {
+    const fw = document.getElementById('f'+n);
+    const fn = document.getElementById('fn'+n);
+    if (fw) {
+      fw.classList.add('lit');
+      if (!skelState._fw) skelState._fw = {};
+      const note = (st.framework_notes && st.framework_notes[n]) || skelState._fw[n] || '';
+      if (fn && note) fn.textContent = note;
+      skelState._fw[n] = note;
+    }
+  });
+
+  // Thinking pattern (also goes to patterns moon)
+  if (st.thinking_pattern) addToMoon('patterns', null, st.thinking_pattern, false);
+
+  // Learning (also goes to learning moon)
+  if (st.learning) addToMoon('learning', null, st.learning, false);
+
+  // Primary capture
+  if (st.capture && st.capture.content) {
+    const cap = st.capture;
+    let slug = cap.moon || 'patterns';
+
+    // Create new moon if needed
+    if (cap.new_moon && cap.new_moon_label) {
+      slug = slugify(cap.new_moon_label);
+      if (!skelState.moons[slug]) {
+        skelState.moons[slug] = { type:'emergent', label:cap.new_moon_label, entries:[], submoons:{} };
+        renderMoon(slug, skelState.moons[slug], document.getElementById('moonContainer'), true);
+      }
+    }
+
+    // Skip if already added via thinking_pattern or learning
+    const alreadyAdded =
+      (slug === 'patterns' && cap.content === st.thinking_pattern) ||
+      (slug === 'learning' && cap.content === st.learning);
+
+    if (!alreadyAdded) addToMoon(slug, cap.submoon || null, cap.content, cap.held || false);
+  }
+}
+
+function addToMoon(slug, submoon, content, held) {
+  if (!content || !content.trim()) return;
+
+  // Route held items
+  if (held) {
+    const hm = skelState.moons.held;
+    if (!hm.entries.includes(content)) { hm.entries.push(content); updateMoonDisplay('held', hm); }
+    return;
+  }
+
+  // Ensure moon exists
+  if (!skelState.moons[slug]) {
+    skelState.moons[slug] = { type:'emergent', label:slug.replace(/_/g,' '), entries:[], submoons:{} };
+    renderMoon(slug, skelState.moons[slug], document.getElementById('moonContainer'), true);
+  }
+
+  const moon = skelState.moons[slug];
+
+  if (submoon) {
+    const smSlug = slugify(submoon);
+    if (!moon.submoons) moon.submoons = {};
+    if (!moon.submoons[smSlug]) moon.submoons[smSlug] = [];
+    if (!moon.submoons[smSlug].includes(content)) moon.submoons[smSlug].push(content);
+  } else {
+    if (!moon.entries.includes(content)) moon.entries.push(content);
+  }
+
+  updateMoonDisplay(slug, moon);
+}
+
+// ── INIT ──
+async function init() {
+  const hasHistory = loadState();
+
+  if (hasHistory) {
+    showThinking(); setStatus('thinking');
+    try {
+      const returnPrompt = '__RETURN__';
+      const resp = await callAPI([...history, {role:'user', content: returnPrompt}]);
+      hideThinking();
+      const {reply, state} = parse(resp);
+      addMsg('maya', reply);
+      history.push({role:'user', content: returnPrompt}, {role:'assistant', content: resp});
+      if (state) updateSkeleton(state);
+      speak(reply);
+      saveState();
+    } catch(e) { hideThinking(); addMsg('maya', 'Back. Where were we?'); }
+    setStatus('ready');
+    return;
+  }
+
+  renderAllMoons(false);
+  showThinking(); setStatus('thinking');
+  try {
+    const resp = await callAPI([{role:'user', content:'__INIT__'}]);
+    hideThinking();
+    const {reply, state} = parse(resp);
+    addMsg('maya', reply);
+    history.push({role:'user', content:'__INIT__'}, {role:'assistant', content: resp});
+    if (state) updateSkeleton(state);
+    speak(reply);
+    saveState();
+  } catch(e) { hideThinking(); addMsg('maya', 'Something went wrong connecting. Check the console.'); }
+  setStatus('ready');
+}
+
+// ── API ──
+async function callAPI(messages) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': getApiKey(),
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1024, system:buildSystem(), messages })
+  });
+  const d = await res.json();
+  if (d.error) throw new Error(d.error.message);
+  return d.content[0].text;
+}
+
+function parse(text) {
+  const m = text.match(/<MAYA_STATE>([\s\S]*?)<\/MAYA_STATE>/);
+  const reply = text.replace(/<MAYA_STATE>[\s\S]*?<\/MAYA_STATE>/, '').trim();
+  let state = null;
+  if (m) { try { state = JSON.parse(m[1].trim()); } catch(e) {} }
+  return { reply, state };
+}
+
+// ── SEND ──
+async function send() {
+  const text = pending.trim();
+  if (!text) return;
+  if (listening) toggleMic();
+
+  const el = document.getElementById('transcript');
+  el.textContent = 'Press the mic and speak...';
+  el.classList.remove('live');
+  pending = '';
+  document.getElementById('sendBtn').disabled = true;
+
+  addMsg('user', text);
+  history.push({role:'user', content: text});
+  showThinking(); setStatus('thinking');
+
+  try {
+    const raw = await callAPI(history);
+    hideThinking();
+    const {reply, state} = parse(raw);
+    addMsg('maya', reply);
+    history.push({role:'assistant', content: raw});
+    if (state) updateSkeleton(state);
+    speak(reply);
+    saveState();
+  } catch(e) { hideThinking(); addMsg('maya', 'Connection error — try again.'); }
+  setStatus('ready');
+}
+
+// ── VOICE ──
+function setupRecog() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.continuous = true; r.interimResults = true; r.lang = 'en-AU';
+  r.onresult = e => {
+    let fin = '', tmp = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) fin += e.results[i][0].transcript;
+      else tmp += e.results[i][0].transcript;
+    }
+    if (fin) pending += fin + ' ';
+    const show = (pending + tmp).trim();
+    const el = document.getElementById('transcript');
+    el.textContent = show || 'Listening...';
+    el.classList.toggle('live', !!show);
+    document.getElementById('sendBtn').disabled = !pending.trim();
+  };
+  r.onerror = () => setStatus('ready');
+  r.onend = () => { if (listening) { try { r.start(); } catch(e){} } };
+  return r;
+}
+
+function toggleMic() {
+  if (!recog) recog = setupRecog();
+  if (!recog) { alert('Voice not available — use Chrome or Edge on your phone.'); return; }
+  const btn = document.getElementById('micBtn');
+  if (listening) {
+    listening = false; recog.stop();
+    btn.classList.remove('on'); btn.textContent = '🎤'; setStatus('ready');
+  } else {
+    listening = true; pending = '';
+    try { recog.start(); } catch(e) {}
+    btn.classList.add('on'); btn.textContent = '⏹'; setStatus('listening');
+    const el = document.getElementById('transcript');
+    el.textContent = 'Listening...'; el.classList.add('live');
+  }
+}
+
+// ── SPEAK ──
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.93; u.pitch = 1.0;
+  const vs = window.speechSynthesis.getVoices();
+  const pick = vs.find(v => /Samantha|Karen|Serena|Moira/i.test(v.name))
+    || vs.find(v => v.lang === 'en-AU')
+    || vs.find(v => v.lang.startsWith('en'));
+  if (pick) u.voice = pick;
+  window.speechSynthesis.speak(u);
+}
+
+// ── DOM ──
+function addMsg(role, text) {
+  const wrap = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  if (role === 'maya') d.innerHTML = '<div class="msg-label">MeAI</div>' + esc(text);
+  else d.textContent = text;
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showThinking() {
+  const wrap = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.id = 'thinking'; d.className = 'thinking';
+  d.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function hideThinking() { const el = document.getElementById('thinking'); if (el) el.remove(); }
+
+function setStatus(s) {
+  const dot = document.getElementById('sdot');
+  const txt = document.getElementById('stxt');
+  dot.className = 'sdot ' + (s === 'ready' ? '' : s);
+  txt.textContent = s === 'listening' ? 'Listening' : s === 'thinking' ? 'MeAI is thinking' : 'Ready';
+}
+
+function esc(s) { const d = document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
+function escH(s) { return esc(s); }
+
+function toggleSkeleton() {
+  const panel = document.getElementById('skelPanel');
+  const btn = document.getElementById('skelBtn');
+  const overlay = document.getElementById('overlay');
+  const open = panel.classList.toggle('open');
+  btn.classList.toggle('active', open);
+  overlay.classList.toggle('show', open);
+}
+
+function clearMemory() {
+  if (!confirm('Clear everything and start fresh?')) return;
+  localStorage.removeItem(STORE_KEY);
+  location.reload();
+}
+
+function closeSkeleton() {
+  document.getElementById('skelPanel').classList.remove('open');
+  document.getElementById('skelBtn').classList.remove('active');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && pending.trim()) { e.preventDefault(); send(); }
+});
+
+if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+function saveKey() {
+  const val = document.getElementById('keyInput').value.trim();
+  if (!val.startsWith('sk-ant-')) { document.getElementById('keyErr').style.display='block'; return; }
+  localStorage.setItem(KEY_STORE, val);
+  document.getElementById('keyScreen').style.display = 'none';
+  init();
+}
+
+document.getElementById('keyInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveKey(); });
+
+if (getApiKey()) {
+  document.getElementById('keyScreen').style.display = 'none';
+  init();
+} else {
+  document.getElementById('keyScreen').style.display = 'flex';
+}
+</script>
+</body>
+</html>

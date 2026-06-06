@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeAI — Restoring session</title>
+<style>
+  body { background:#08080f; color:#8b7aff; font-family:-apple-system,sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; flex-direction:column; gap:16px; }
+  p { font-size:14px; color:#555; }
+</style>
+</head>
+<body>
+<div>Restoring first contact session...</div>
+<p>This is the confirmed real data from 2026-06-06. Nothing invented.</p>
+
+<script>
+const STORE_KEY = 'meai_v1';
+
+const INIT_RESPONSE = 'Hey Luke. I\'m MeAI — named after Mia, built to actually pay attention. Still a puppy, but I\'m here and I\'m listening. What\'s moving?\n\n<MAYA_STATE>{"framework_pieces_active":[],"framework_notes":{},"thinking_patterns_detected":[],"idea_nodes":[],"connections":[],"maya_learning":""}</MAYA_STATE>';
+
+const LUKE_MSG = "so we're gonna explore an idea I like to know somehow what all of the latest in not AI in what I would like to begin with is how like partner in my business so flick snowflake partner in my business and we do we hold the data plan and through that we can see that these these desk products that are disapplications that are the future not sats silos so I'm looking for to begin with I'm looking for how would you group if I say to give me the category of news that I can choose from another go down that tree you could tell me what what's the latest things that are going on in them you know why you navigate me to self-select categories";
+
+const MEAI_RESPONSE = 'Got it. You want a navigation layer — category first, then depth on demand.\n\nLet me give you the top-level tree for what\'s moving in the Snowflake + data product ecosystem right now:\n\n**1. Snowflake platform shifts** — new capabilities, acquisitions, architectural moves\n\n**2. Data products + data apps** — who\'s building them, what patterns are emerging, marketplace activity\n\n**3. Partner ecosystem** — SI moves, new partner tiers, who\'s winning deals and why\n\n**4. DaaS vs SaaS narrative** — analyst takes, case studies, enterprise buying behavior shifting\n\n**5. Competitive landscape** — Databricks, BigQuery, Fabric — what\'s threatening or validating the Snowflake bet\n\n**6. AI layer on data products** — agents, Cortex, where AI is landing inside data platforms specifically\n\n**7. Customer / vertical signals** — which industries are moving fastest on this stuff\n\nWhich of those pulls you first?\n\n<MAYA_STATE>{"framework_pieces_active":[1,2],"framework_notes":{"1":"Luke wants to navigate toward ideas — the product is the navigation mechanism itself","2":"The data collected through navigation is the adjoining value — what people reach for first is a new signal"},"thinking_patterns_detected":["framework-building-through-conversation","self-selects direction rather than being directed"],"idea_nodes":["consumption pricing","data combination simulator","value discovery engine","pre-build opportunity mapping","dataset intersection value","concept-in opportunity-out engine","reverse discovery from imagination","silo-agnostic data combination","hospitality x wine as first test case","concept-level data discovery","imagine first then validate","data intersection value engine","hospitality as test vertical"],"connections":["this connects directly to the micro-DaaS framework — the tool helps people find the adjoining amplified value before they commit to building","this is a meta-tool for the micro-DaaS framework — it helps anyone find the framework\'s step 2 (adjoining amplified value) from just a human instinct","the way Luke describes us working together IS the product interaction model — human imagines, AI fills the gap, together they get somewhere neither could alone"],"maya_learning":"Luke got emotional — this idea touched something. The collaboration metaphor he used about us is exactly the product interaction model. That\'s worth holding. Don\'t over-explain. One question, keep him moving."}</MAYA_STATE>';
+
+const sessionState = {
+  history: [
+    { role: 'user', content: '__INIT__' },
+    { role: 'assistant', content: INIT_RESPONSE },
+    { role: 'user', content: LUKE_MSG },
+    { role: 'assistant', content: MEAI_RESPONSE }
+  ],
+  skelState: {
+    fw: {
+      "1": "Luke wants to navigate toward ideas — the product is the navigation mechanism itself",
+      "2": "The data collected through navigation is the adjoining value — what people reach for first is a new signal"
+    },
+    patterns: ["framework-building-through-conversation", "self-selects direction rather than being directed"],
+    nodes: [
+      "consumption pricing","data combination simulator","value discovery engine",
+      "pre-build opportunity mapping","dataset intersection value","concept-in opportunity-out engine",
+      "reverse discovery from imagination","silo-agnostic data combination","hospitality x wine as first test case",
+      "concept-level data discovery","imagine first then validate","data intersection value engine",
+      "hospitality as test vertical"
+    ],
+    connections: [
+      "this connects directly to the micro-DaaS framework — the tool helps people find the adjoining amplified value before they commit to building",
+      "this is a meta-tool for the micro-DaaS framework — it helps anyone find the framework's step 2 (adjoining amplified value) from just a human instinct",
+      "the way Luke describes us working together IS the product interaction model — human imagines, AI fills the gap, together they get somewhere neither could alone"
+    ],
+    learning: [
+      "Luke got emotional — this idea touched something. The collaboration metaphor he used about us is exactly the product interaction model. That's worth holding. Don't over-explain. One question, keep him moving."
+    ]
+  },
+  patterns: ["framework-building-through-conversation","self-selects direction rather than being directed"],
+  nodes: [
+    "consumption pricing","data combination simulator","value discovery engine",
+    "pre-build opportunity mapping","dataset intersection value","concept-in opportunity-out engine",
+    "reverse discovery from imagination","silo-agnostic data combination","hospitality x wine as first test case",
+    "concept-level data discovery","imagine first then validate","data intersection value engine",
+    "hospitality as test vertical"
+  ],
+  connections: [
+    "this connects directly to the micro-DaaS framework — the tool helps people find the adjoining amplified value before they commit to building",
+    "this is a meta-tool for the micro-DaaS framework — it helps anyone find the framework's step 2 (adjoining amplified value) from just a human instinct",
+    "the way Luke describes us working together IS the product interaction model — human imagines, AI fills the gap, together they get somewhere neither could alone"
+  ]
+};
+
+localStorage.setItem(STORE_KEY, JSON.stringify(sessionState));
+window.location.href = 'index.html';
+</script>
+</body>
+</html>
